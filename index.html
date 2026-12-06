@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Operation Last Stand</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading" class="layer"><h1>OPERATION LAST STAND</h1><div id="loadtxt">Generating island...</div></div>
+
+<div id="menu" class="layer hide">
+ <div id="lobinfo"><b>OPERATION LAST STAND</b><div>Mode: <span id="lobMode">Battle Royale</span></div><div>Players in lobby: <b>1</b></div><div class="dim">Offline - bots fill the match. Online multiplayer is planned.</div><div>Controller: <span id="lobPad">not detected</span></div></div>
+ <div id="lobbadge"><span class="ver">Beta v0.4</span><span class="gp">Gamepad Support 🎮</span></div>
+ <div id="lobstage"><div id="nametag"><i></i><div><b id="pname">Player</b><span>Ready!</span></div></div><canvas id="prev" width="360" height="500"></canvas><div id="disc"></div></div>
+ <div id="lobright"><div class="lobtitle" id="lobTitle">BATTLE ROYALE</div><button class="lbtn blue" id="bChange">CHANGE MODE</button><button class="lbtn play" id="bPlay">PLAY</button>
+  <div class="lobrow"><button class="lbtn green" id="bLock">LOCKER</button><button class="lbtn green" id="bSet">SETTINGS</button></div>
+  <div class="lobrow"><button class="lbtn green" id="bHow">HOW TO PLAY</button><button class="lbtn blue" id="bOnline">PLAY ONLINE</button></div></div>
+</div>
+
+<div id="locker" class="sidepanel hide"><h2>LOCKER</h2>
+ <div id="lockTabs"><button class="tab on" data-tab="skin">OUTFITS</button><button class="tab" data-tab="pack">BACKPACKS</button><button class="tab" data-tab="pick">PICKAXES</button></div>
+ <div id="lockGrid"></div><button class="btn sm" id="lockBack" style="margin-top:14px">BACK</button></div>
+<div id="modes" class="sidepanel hide"><h2>SELECT MODE</h2>
+ <div class="card mode" data-mode="br" style="--rc:#ffcc33"><b>BATTLE ROYALE</b><small>25 players, shrinking storm, loot, vehicles. Last one standing wins.</small></div>
+ <div class="card mode" data-mode="free" style="--rc:#4de1ff"><b>FREEBUILD</b><small>Sandbox with unlimited wood and ammo. Practise building, editing and shooting targets.</small></div>
+ <div class="card mode" data-mode="box" style="--rc:#ff4d6d"><b>BOXFIGHT 1v1</b><small>Duel a bot that builds walls. First to 3 rounds. <select id="boxDiff"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></small></div>
+ <div class="card mode" data-mode="aim" style="--rc:#b44cff"><b>AIM TRAINING</b><small>60 second target challenge with static and moving targets. Headshots score double.</small></div>
+ <button class="btn sm" id="modeBack" style="margin-top:14px">BACK</button></div>
+<div id="online" class="sidepanel hide"><h2>PLAY ONLINE</h2>
+ <div class="row"><label>Your name</label><input id="onName" maxlength="16" placeholder="Player"></div>
+ <div id="onModes">
+  <div class="card mode on" data-m="br" style="--rc:#ffcc33"><b>BATTLE ROYALE</b><small>Up to 25 real players. Drop from the blimp, loot, build, outlast the storm.</small></div>
+  <div class="card mode" data-m="ffa" style="--rc:#4de1ff"><b>ARENA FREE-FOR-ALL</b><small>Up to 12 players, endless respawns, unlimited materials. First to 15 eliminations.</small></div>
+  <div class="card mode" data-m="duel" style="--rc:#ff4d6d"><b>DUEL 1v1</b><small>Build-fight a real opponent. First to 5 eliminations.</small></div></div>
+ <button class="lbtn play" id="onQuick" style="font-size:26px">QUICK PLAY</button>
+ <div class="row" style="min-width:0;margin-top:14px"><button class="lbtn green" id="onCreate" style="margin:0;width:46%">CREATE PRIVATE ROOM</button><input id="onCode" maxlength="4" placeholder="CODE" style="width:18%;text-transform:uppercase;text-align:center"><button class="lbtn green" id="onJoin" style="margin:0;width:30%">JOIN CODE</button></div>
+ <div class="row" style="min-width:0"><label>Server</label><input id="onServer" placeholder="this site (default)" style="flex:1"></div>
+ <div id="onStatus"></div><button class="btn sm" id="onBack" style="margin-top:10px">BACK</button></div>
+<div id="waiting" class="sidepanel hide"><h2 id="wTitle">LOBBY</h2><div id="wCount"></div><div id="wInfo"></div><div id="wCode"></div><div id="wList"></div><button class="btn sm" id="wLeave" style="margin-top:14px">LEAVE</button></div>
+
+<div id="settings" class="layer modal hide"><div class="panel"><h2>SETTINGS</h2><div id="setbody"></div><button class="btn sm" id="setBack" style="margin-top:14px">BACK</button></div></div>
+<div id="howto" class="layer modal hide"><div class="panel"><h2>HOW TO PLAY</h2>
+<table>
+<tr><td>W A S D</td><td>Move</td></tr><tr><td>Mouse / L-Click / R-Click</td><td>Look / Shoot / Aim down sights</td></tr>
+<tr><td>Space / Shift / C</td><td>Jump (or leave the blimp, open parachute) / Sprint / Crouch</td></tr>
+<tr><td>R / 1-6 / Wheel</td><td>Reload / Select weapon / Cycle weapons</td></tr>
+<tr><td>E</td><td>Pick up items, open chests, enter / exit vehicles</td></tr>
+<tr><td>H / J / G</td><td>Use bandage-medkit / Use shield potion / Throw grenade</td></tr>
+<tr><td>Q</td><td>Build mode — <kbd>1</kbd> wall <kbd>2</kbd> floor <kbd>3</kbd> ramp <kbd>4</kbd> cover, click to place (uses wood)</td></tr>
+<tr><td>Pickaxe</td><td>Hit trees &amp; rocks to harvest wood</td></tr>
+<tr><td>Tab / M / V</td><td>Inventory / Full map (click to set marker) / Toggle third person</td></tr>
+<tr><td>Esc</td><td>Pause</td></tr>
+<tr><td>Vehicles</td><td>W/S throttle, A/D steer, Space brake, E exit. Cars &amp; jeeps stay on land, boats on water</td></tr>
+<tr><td>Z / X / B / N</td><td>Quick-build Wall / Floor / Ramp / Half wall (all rebindable in Settings)</td></tr><tr><td>F</td><td>Edit: aim at a wall or floor, F, click tiles, F to confirm (1 door, 2 window, 3 clear, Q cancel)</td></tr><tr><td>T</td><td>Swap shoulder (third person)</td></tr>
+<tr><td colspan="2" style="color:#ffcc33;padding-top:12px">CONTROLLER - Fortnite Builder Pro layout (Xbox, rebindable in Settings)</td></tr><tr><td>L-stick / R-stick</td><td>Move / Look (L3 sprint, auto-run when pushed fully forward)</td></tr><tr><td>RT / LT</td><td>Fire / Target. In build mode: Wall / Stairs</td></tr><tr><td>RB / LB</td><td>Next / previous weapon. In build mode: Floor / Roof</td></tr><tr><td>A / R3</td><td>Jump / Crouch</td></tr><tr><td>B</td><td>Tap: switch combat / build · Hold: edit (tap to confirm an edit)</td></tr><tr><td>X</td><td>Tap: interact / pick up · Hold: reload</td></tr><tr><td>Y</td><td>Toggle pickaxe</td></tr><tr><td>Edit mode</td><td>RT select tile · R3 reset · B confirm</td></tr><tr><td>D-Up / View / Menu</td><td>Inventory / Map / Pause</td></tr><tr><td>D-Right</td><td>Use heal</td></tr></table>
+<p style="margin-top:12px;opacity:.8;max-width:620px;font-size:14px">Jump from the cargo blimp, land, find weapons and gear in buildings, chests and supply drops. Stay inside the safe zone — the storm closes in and hurts more every phase. Be the last one standing.</p>
+<button class="btn sm" id="howBack" style="margin-top:14px">BACK</button></div></div>
+
+<div id="pause" class="layer hide"><div class="panel" style="text-align:center"><h2>PAUSED</h2>
+<button class="btn" id="pRes">RESUME</button><button class="btn" id="pSet">SETTINGS</button><button class="btn" id="pQuit">QUIT TO MENU</button></div></div>
+
+<div id="hud" class="layer hide">
+ <div id="scope" class="layer"></div><div id="stv" class="layer"></div><div id="dmgv" class="layer"></div>
+ <div id="topc"><div class="pill" id="stormInfo">STORM</div><div class="pill" title="Players alive"><i class="dotc" style="background:#2fd24f"></i><b id="alive">0</b></div><div class="pill" title="Eliminations"><i class="dotc" style="background:#ff4d4d"></i><b id="kills">0</b></div></div>
+ <div id="compass"><div id="cstrip"></div><i id="cptr"></i></div><div id="pieces"></div><div id="dnums"></div>
+ <div id="mmw"><canvas id="mm" width="200" height="200"></canvas></div>
+ <div id="feed"></div>
+ <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
+ <div id="hit"></div><div id="dd"></div>
+ <div id="prompt" class="hide"></div>
+ <div id="chanw" class="hide"><span id="chant"></span><div id="chanb"><div id="chan"></div></div></div>
+ <div id="msgs"></div><div id="busmsg"></div><div id="binfo" class="hide"></div>
+ <div id="cons"></div>
+ <div id="bars"><div class="bar"><div id="arb" style="width:0"></div><span id="art"></span></div><div class="bar"><div id="shb"></div><span id="sht"></span></div><div class="bar"><div id="hpb"></div><span id="hpt"></span></div></div>
+ <div id="ammo"><div class="n" id="ammoN"></div><div class="w" id="ammoW"></div></div>
+ <div id="hotbar"></div>
+</div>
+
+<div id="inv" class="layer hide"><div class="panel"><h2>INVENTORY <span style="font-size:13px;opacity:.6">(TAB to close)</span></h2><div id="invbody"></div></div></div>
+<div id="map" class="layer hide"><div style="text-align:center"><canvas id="bigmap"></canvas><div style="margin-top:6px;opacity:.7;font-size:13px">M to close · Click to place a marker</div></div></div>
+<div id="end" class="layer hide"><div style="text-align:center"><h1 id="endT"></h1><div id="endS" style="font-size:22px;letter-spacing:3px"></div><div id="stats"></div>
+ <button class="btn sm" id="eAgain">PLAY AGAIN</button><button class="btn sm" id="eSpec">SPECTATE</button><button class="btn sm" id="eMenu">MAIN MENU</button></div></div>
+<div id="specbar" class="hide"><button class="btn sm" id="spPrev">◀ PREV</button><button class="btn sm" id="spNext">NEXT ▶</button><button class="btn sm" id="spExit">LEAVE</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="shared/core.js"></script>
+<script src="shared/data.js"></script>
+<script src="shared/build.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/02-world.js"></script>
+<script src="js/03-characters-fx.js"></script>
+<script src="js/04-loot-weapons-building.js"></script>
+<script src="js/04b-building.js"></script>
+<script src="js/05-movement-vehicles-bots.js"></script>
+<script src="js/05b-cosmetics.js"></script>
+<script src="js/05c-modes.js"></script>
+<script src="js/05d-input.js"></script>
+<script src="js/05e-net.js"></script>
+<script src="js/06-storm-hud-game.js"></script>
+</body>
+</html>

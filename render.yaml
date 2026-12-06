@@ -1,0 +1,16 @@
+# Render blueprint: one free web service that serves the game AND the WebSocket server.
+services:
+  - type: web
+    name: operation-last-stand
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: MIN_PLAYERS
+        value: "2"
+      - key: START_DELAY
+        value: "20"
+      - key: MAX_ROOMS
+        value: "3"

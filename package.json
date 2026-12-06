@@ -1,0 +1,10 @@
+{
+  "name": "operation-last-stand",
+  "version": "0.4.0",
+  "description": "Operation Last Stand - browser battle royale with an authoritative multiplayer server",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js", "build": "node build.js", "test:world": "node server/test-world.js", "test:server": "node server/test-server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
